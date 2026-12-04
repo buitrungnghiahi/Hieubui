@@ -1,0 +1,70 @@
+/* Card Themes */
+.card-bigtime   { background: linear-gradient(135deg, #450a0a 0%, #991b1b 50%, #d97706 100%); border: 1.5px solid #fbbf24; }
+.card-epic      { background: linear-gradient(135deg, #064e3b 0%, #059669 50%, #0284c7 100%); border: 1.5px solid #34d399; }
+.card-legend    { background: linear-gradient(135deg, #422006 0%, #a16207 50%, #eab308 100%); border: 1.5px solid #fde047; }
+.card-showtime  { background: linear-gradient(135deg, #2e1065 0%, #7e22ce 50%, #ec4899 100%); border: 1.5px solid #e879f9; }
+.card-trending  { background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%); border: 1.5px solid #7dd3fc; }
+
+/* Card Hover & Shine */
+.ef-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.ef-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+.ef-card::after {
+    content: '';
+    position: absolute;
+    inset: -50% auto -50% -130%;
+    width: 55%;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.18), transparent);
+    transform: rotate(25deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+}
+.ef-card:hover::after { left: 140%; }
+
+/* Portrait fade */
+.portrait-mask {
+    object-fit: cover;
+    object-position: center 15%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 98%);
+    mask-image: linear-gradient(to bottom, #000 68%, transparent 98%);
+}
+
+/* Stat Colors */
+.stat-90  { color: #00f5d4; font-weight: 800; }
+.stat-80  { color: #84cc16; font-weight: 700; }
+.stat-70  { color: #facc15; font-weight: 700; }
+.stat-low { color: #fb923c; font-weight: 600; }
+
+/* Range Slider (Đã fix lỗi thiếu ngoặc đóng từ file cũ) */
+input[type="range"].ef-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+}
+input[type="range"].ef-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    background: #252832;
+    border-radius: 999px;
+}
+input[type="range"].ef-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    margin-top: -4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #d4fc24;
+    border: 2px solid #121318;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #121318; }
+::-webkit-scrollbar-thumb { background: #2e323e; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #d4fc24; }
