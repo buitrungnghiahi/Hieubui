@@ -40,8 +40,8 @@ const I18N = {
     en: {
         nav_players: "Players",
         nav_managers: "Managers",
-        nav_news: "News",
         nav_team: "Dev Team",
+        nav_news: "News",
         search_placeholder: "Search players & managers...",
         latest_players: "Latest Players",
         latest_managers: "Latest Managers",
@@ -150,8 +150,8 @@ const I18N = {
     vi: {
         nav_players: "Cầu thủ",
         nav_managers: "HLV",
-        nav_news: "Trang báo",
         nav_team: "Nhóm phát triển",
+        nav_news: "Trang báo",
         search_placeholder: "Tìm cầu thủ & HLV...",
         latest_players: "Cầu thủ mới nhất",
         latest_managers: "Huấn luyện viên mới nhất",
@@ -274,20 +274,27 @@ function getStatLabel(statKey) {
 }
 
 function injectNavNewsButton() {
-    if (document.getElementById('navNewsBtn')) return;
-    const mainNav = document.getElementById('mainNav');
+    const existing = document.getElementById('navNewsBtn');
+    const teamBtn = document.getElementById('navTeamBtn');
+    const mainNav = document.getElementById('mainNav')
+        || teamBtn?.parentElement
+        || document.getElementById('navPlayersBtn')?.parentElement
+        || document.querySelector('header nav');
+
     if (!mainNav) return;
 
-    const btn = document.createElement('button');
+    const btn = existing || document.createElement('button');
     btn.id = 'navNewsBtn';
     btn.type = 'button';
     btn.setAttribute('onclick', "switchNavTab('news')");
-    btn.className = 'text-slate-400 hover:text-ef-lime transition cursor-pointer';
+    if (!existing) {
+        btn.className = 'text-slate-400 hover:text-ef-lime transition cursor-pointer';
+    }
     btn.textContent = t('nav_news');
 
-    const teamBtn = document.getElementById('navTeamBtn');
-    if (teamBtn && teamBtn.parentNode === mainNav) {
-        mainNav.insertBefore(btn, teamBtn);
+    // Luôn đặt ở cuối cùng sau Players, Managers và Dev Team
+    if (teamBtn && teamBtn.parentElement === mainNav) {
+        teamBtn.insertAdjacentElement('afterend', btn);
     } else {
         mainNav.appendChild(btn);
     }
@@ -320,8 +327,8 @@ function applyStaticTranslations() {
     const navMap = {
         navPlayersBtn: 'nav_players',
         navManagersBtn: 'nav_managers',
-        navNewsBtn: 'nav_news',
-        navTeamBtn: 'nav_team'
+        navTeamBtn: 'nav_team',
+        navNewsBtn: 'nav_news'
     };
     Object.entries(navMap).forEach(([id, key]) => {
         const el = document.getElementById(id);
@@ -576,8 +583,8 @@ function switchNavTab(tab) {
     const navButtons = {
         players: document.getElementById('navPlayersBtn'),
         managers: document.getElementById('navManagersBtn'),
-        news: document.getElementById('navNewsBtn'),
-        team: document.getElementById('navTeamBtn')
+        team: document.getElementById('navTeamBtn'),
+        news: document.getElementById('navNewsBtn')
     };
 
     Object.entries(navButtons).forEach(([key, btn]) => {
@@ -601,23 +608,33 @@ function switchNavTab(tab) {
         return;
     }
 
-    const sectionMap = {
-        players: 'playersSection',
-        managers: 'managersSection',
-        news: 'ballonDorSection',
-        team: 'teamAssignmentSection'
-    };
+    let el = null;
+    if (tab === 'players') {
+        el = document.getElementById('playersSection');
+    } else if (tab === 'managers') {
+        el = document.getElementById('managersSection');
+    } else if (tab === 'team') {
+        el = document.getElementById('teamAssignmentSection');
+    } else if (tab === 'news') {
+        el = document.getElementById('newsSection')
+            || document.getElementById('news')
+            || document.getElementById('articleSection')
+            || document.getElementById('ballonDorSection')
+            || document.getElementById('ronaldoVideoSection')
+            || document.getElementById('messi2012Section');
+    }
 
-    const targetId = sectionMap[tab];
-    if (targetId) {
-        const el = document.getElementById(targetId)
-            || (tab === 'news' ? (document.getElementById('ronaldoVideoSection') || document.getElementById('messi2012Section')) : null);
-        if (el) {
-            el.style.scrollMarginTop = '72px';
-            el.scrollIntoView({ behavior: 'smooth' });
-        } else {
-            window.location.href = `index.html#${targetId}`;
-        }
+    if (el) {
+        el.style.scrollMarginTop = '72px';
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+        const hashMap = {
+            players: 'playersSection',
+            managers: 'managersSection',
+            team: 'teamAssignmentSection',
+            news: 'ballonDorSection'
+        };
+        if (hashMap[tab]) window.location.href = `index.html#${hashMap[tab]}`;
     }
 }
 
@@ -1189,7 +1206,6 @@ function openBallonDorDetail(year) {
     if (bodyEl) {
         bodyEl.innerHTML = `
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-                <!-- BÊN TRÁI: THÔNG TIN & THÔNG SỐ NGOÀI ĐỜI -->
                 <div class="md:col-span-7 flex flex-col justify-between space-y-4">
                     <div class="bg-ef-panel p-4 rounded-xl border border-white/10 flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -1220,7 +1236,6 @@ function openBallonDorDetail(year) {
                     </div>
                 </div>
 
-                <!-- BÊN PHẢI: ẢNH CẦU THỦ -->
                 <div class="md:col-span-5 flex items-center justify-center">
                     <div class="player-flag-stage">
                         <div class="player-portrait-box">
