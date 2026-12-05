@@ -40,6 +40,7 @@ const I18N = {
     en: {
         nav_players: "Players",
         nav_managers: "Managers",
+        nav_news: "News",
         nav_team: "Dev Team",
         search_placeholder: "Search players & managers...",
         latest_players: "Latest Players",
@@ -149,6 +150,7 @@ const I18N = {
     vi: {
         nav_players: "Cầu thủ",
         nav_managers: "HLV",
+        nav_news: "Trang báo",
         nav_team: "Nhóm phát triển",
         search_placeholder: "Tìm cầu thủ & HLV...",
         latest_players: "Cầu thủ mới nhất",
@@ -271,6 +273,26 @@ function getStatLabel(statKey) {
         || statKey.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
 }
 
+function injectNavNewsButton() {
+    if (document.getElementById('navNewsBtn')) return;
+    const mainNav = document.getElementById('mainNav');
+    if (!mainNav) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'navNewsBtn';
+    btn.type = 'button';
+    btn.setAttribute('onclick', "switchNavTab('news')");
+    btn.className = 'text-slate-400 hover:text-ef-lime transition cursor-pointer';
+    btn.textContent = t('nav_news');
+
+    const teamBtn = document.getElementById('navTeamBtn');
+    if (teamBtn && teamBtn.parentNode === mainNav) {
+        mainNav.insertBefore(btn, teamBtn);
+    } else {
+        mainNav.appendChild(btn);
+    }
+}
+
 function injectLanguageSwitcher() {
     if (document.getElementById('langSwitcherBox')) return;
     const box = document.createElement('div');
@@ -292,11 +314,13 @@ function injectLanguageSwitcher() {
 
 function applyStaticTranslations() {
     document.documentElement.lang = currentLang;
+    injectNavNewsButton();
     injectLanguageSwitcher();
 
     const navMap = {
         navPlayersBtn: 'nav_players',
         navManagersBtn: 'nav_managers',
+        navNewsBtn: 'nav_news',
         navTeamBtn: 'nav_team'
     };
     Object.entries(navMap).forEach(([id, key]) => {
@@ -548,9 +572,11 @@ function resetAll() {
 }
 
 function switchNavTab(tab) {
+    injectNavNewsButton();
     const navButtons = {
         players: document.getElementById('navPlayersBtn'),
         managers: document.getElementById('navManagersBtn'),
+        news: document.getElementById('navNewsBtn'),
         team: document.getElementById('navTeamBtn')
     };
 
@@ -572,15 +598,26 @@ function switchNavTab(tab) {
         renderPlayers();
         renderManagers();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (tab === 'players') {
-        const el = document.getElementById('playersSection');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-    } else if (tab === 'managers') {
-        const el = document.getElementById('managersSection');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-    } else if (tab === 'team') {
-        const el = document.getElementById('teamAssignmentSection');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+
+    const sectionMap = {
+        players: 'playersSection',
+        managers: 'managersSection',
+        news: 'ballonDorSection',
+        team: 'teamAssignmentSection'
+    };
+
+    const targetId = sectionMap[tab];
+    if (targetId) {
+        const el = document.getElementById(targetId)
+            || (tab === 'news' ? (document.getElementById('ronaldoVideoSection') || document.getElementById('messi2012Section')) : null);
+        if (el) {
+            el.style.scrollMarginTop = '72px';
+            el.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            window.location.href = `index.html#${targetId}`;
+        }
     }
 }
 
@@ -1005,12 +1042,10 @@ async function handleAuthSubmit(e) {
                 username: fetchedUsername,
                 email: cred.user.email
             };
-            // Cập nhật Navbar ngay lập tức không cần đợi Firestore
             updateAuthUI();
             setAuthModalOpen(false);
             toast(t('toast_signin_success', { name: currentUserProfile.username }));
 
-            // Tải thêm profile từ Firestore ở nền
             loadUserProfile(cred.user).then(profile => {
                 currentUserProfile = profile;
                 updateAuthUI();
