@@ -300,6 +300,52 @@ function injectNavNewsButton() {
     }
 }
 
+function findNewsSection() {
+    const directIds = [
+        'newsSection', 'sportsNewsSection', 'vnexpressSection', 'vnexpressNewsSection',
+        'newsIframeSection', 'iframeNewsSection', 'tinTucSection', 'baoTheThaoSection',
+        'footballNewsSection', 'news', 'articleSection'
+    ];
+    for (const id of directIds) {
+        const found = document.getElementById(id);
+        if (found) return found;
+    }
+
+    // 1. Dò đúng section chứa mô tả khung iframe / tin thể thao VnExpress
+    const sections = Array.from(document.querySelectorAll('section'));
+    const byText = sections.find(sec => {
+        const txt = (sec.textContent || '').toLowerCase();
+        return txt.includes('khung iframe')
+            || txt.includes('tin thể thao')
+            || txt.includes('vnexpress')
+            || txt.includes('đọc báo')
+            || txt.includes('báo thể thao');
+    });
+    if (byText) return byText;
+
+    // 2. Dò thẻ iframe nhúng trang báo (bỏ qua video YouTube nếu có)
+    const iframes = Array.from(document.querySelectorAll('iframe'));
+    const newsIframe = iframes.find(ifr => {
+        const src = (ifr.getAttribute('src') || '').toLowerCase();
+        return !src.includes('youtube.com') && !src.includes('youtu.be') && !ifr.closest('#ronaldoVideoSection');
+    });
+    if (newsIframe) {
+        return newsIframe.closest('section') || newsIframe.parentElement || newsIframe;
+    }
+
+    // 3. Dự phòng: lấy section nằm ngay sau bảng Dev Team
+    const teamSec = document.getElementById('teamAssignmentSection');
+    if (teamSec) {
+        let next = teamSec.nextElementSibling;
+        while (next) {
+            if (next.tagName === 'SECTION' || next.querySelector('iframe')) return next;
+            next = next.nextElementSibling;
+        }
+    }
+
+    return null;
+}
+
 function injectLanguageSwitcher() {
     if (document.getElementById('langSwitcherBox')) return;
     const box = document.createElement('div');
@@ -616,12 +662,7 @@ function switchNavTab(tab) {
     } else if (tab === 'team') {
         el = document.getElementById('teamAssignmentSection');
     } else if (tab === 'news') {
-        el = document.getElementById('newsSection')
-            || document.getElementById('news')
-            || document.getElementById('articleSection')
-            || document.getElementById('ballonDorSection')
-            || document.getElementById('ronaldoVideoSection')
-            || document.getElementById('messi2012Section');
+        el = findNewsSection();
     }
 
     if (el) {
@@ -632,7 +673,7 @@ function switchNavTab(tab) {
             players: 'playersSection',
             managers: 'managersSection',
             team: 'teamAssignmentSection',
-            news: 'ballonDorSection'
+            news: 'news'
         };
         if (hashMap[tab]) window.location.href = `index.html#${hashMap[tab]}`;
     }
@@ -1152,6 +1193,10 @@ document.addEventListener('DOMContentLoaded', () => {
     applyStaticTranslations();
     updateAuthUI();
     syncBallonDorHoverButtons();
+
+    if (window.location.hash === '#news') {
+        setTimeout(() => switchNavTab('news'), 100);
+    }
 });
 
 function toast(msg) {
